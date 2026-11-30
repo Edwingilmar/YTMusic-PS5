@@ -1,0 +1,24 @@
+name: Toyota Research Status
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - '.github/workflows/toyota-status.yml'
+  schedule:
+    - cron: '0 15 * * 1'
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write status report
+        run: |
+          mkdir -p report
+          printf '%s\n' '# Toyota Highlander Connect status' '' '- Repository migration: configured' '- APK analysis: awaiting private input' '- Remote Connect bypass: not established' '- Vehicle control: not implemented' > report/status.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toyota-status
+          path: report/status.md
