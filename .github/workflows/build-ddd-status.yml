@@ -21,9 +21,18 @@ jobs:
           sudo apt-get install -y --no-install-recommends clang-18 llvm-18 lld-18 make
           sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/bin/llvm-objcopy
           sudo ln -sf /usr/bin/ld.lld-18 /usr/bin/ld.lld
-      - name: Build diagnostic ELF
+      - name: Locate SDK and build diagnostic ELF
         working-directory: source
-        run: make PS5_PAYLOAD_SDK=/tmp/ps5-payload-sdk
+        run: |
+          SDK_MK="$(find /tmp/ps5-payload-sdk -type f -path '*/toolchain/prospero.mk' -print -quit)"
+          if [ -z "$SDK_MK" ]; then
+            echo 'ERROR: prospero.mk not found in downloaded SDK'
+            find /tmp/ps5-payload-sdk -maxdepth 4 -type f | head -80
+            exit 1
+          fi
+          SDK_ROOT="${SDK_MK%/toolchain/prospero.mk}"
+          echo "Using SDK at: $SDK_ROOT"
+          make PS5_PAYLOAD_SDK="$SDK_ROOT"
       - name: Upload diagnostic ELF
         uses: actions/upload-artifact@v4
         with:
