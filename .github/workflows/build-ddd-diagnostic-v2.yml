@@ -1,6 +1,10 @@
 name: Build PS5 Disc Drive Read-Only Diagnostic V2
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ddd-diagnostic-v2.yml'
 permissions:
   contents: read
 jobs:
